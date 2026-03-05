@@ -1,0 +1,5 @@
+INFO:     Started server process [34688]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:59963 - "POST /api/v1/auth/register HTTP/1.1" 201 Created
