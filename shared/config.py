@@ -30,7 +30,7 @@ GROQ_MODEL       = os.getenv("GROQ_MODEL", "meta-llama/llama-4-scout-17b-16e-ins
 # ─── App ───────────────────────────────────────────────────────────────────────
 APP_TITLE        = "AI Expense Tracker"
 API_V1_PREFIX    = "/api/v1"
-BACKEND_URL      = os.getenv("BACKEND_URL", "http://localhost:8000")
+BACKEND_URL      = os.getenv("BACKEND_URL", "https://finance-mcp-aot5.onrender.com")
 # CORS_ORIGINS     = ["http://localhost:8501", "http://127.0.0.1:8501"]
 CORS_ORIGINS     = os.getenv("CORS_ORIGINS", "http://localhost:8501,http://127.0.0.1:8501").split(",")
 
