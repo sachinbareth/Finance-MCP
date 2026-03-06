@@ -17,11 +17,12 @@ from sqlalchemy.orm import DeclarativeBase
 from shared.config import DATABASE_URL
 
 # ─── Engine ────────────────────────────────────────────────────────────────────
-engine = create_async_engine(
-    DATABASE_URL,
-    echo=False,           # Set True to log SQL statements during development
-    connect_args={"check_same_thread": False},  # Required for SQLite
-)
+engine_kwargs = {"echo": False}
+if DATABASE_URL.startswith("sqlite"):
+    engine_kwargs["connect_args"] = {"check_same_thread": False}
+
+engine = create_async_engine(DATABASE_URL, **engine_kwargs)
+
 
 # ─── Session Factory ───────────────────────────────────────────────────────────
 AsyncSessionLocal = async_sessionmaker(

@@ -21,8 +21,8 @@ MONTH_NAMES = {
 async def get_monthly_summary(db: AsyncSession, user_id: int, year: int) -> List[Dict]:
     """Monthly total expenses for a year."""
     stmt = text("""
-        SELECT strftime('%m', date) AS month, SUM(amount) AS total_expense
-        FROM expenses WHERE user_id = :uid AND strftime('%Y', date) = :yr
+        SELECT EXTRACT(MONTH FROM CAST(date AS DATE)) AS month, SUM(amount) AS total_expense
+        FROM expenses WHERE user_id = :uid AND EXTRACT(YEAR FROM CAST(date AS DATE)) = :yr
         GROUP BY month ORDER BY month ASC
     """)
     result = await db.execute(stmt, {"uid": user_id, "yr": str(year)})
@@ -33,8 +33,8 @@ async def get_monthly_summary(db: AsyncSession, user_id: int, year: int) -> List
 async def get_weekly_summary(db: AsyncSession, user_id: int, year: int) -> List[Dict]:
     """Weekly total expenses for a year."""
     stmt = text("""
-        SELECT CAST(strftime('%W', date) AS INTEGER) AS week, SUM(amount) AS total_expense
-        FROM expenses WHERE user_id = :uid AND strftime('%Y', date) = :yr
+        SELECT EXTRACT(WEEK FROM CAST(date AS DATE)) AS week, SUM(amount) AS total_expense
+        FROM expenses WHERE user_id = :uid AND EXTRACT(YEAR FROM CAST(date AS DATE)) = :yr
         GROUP BY week ORDER BY week ASC
     """)
     result = await db.execute(stmt, {"uid": user_id, "yr": str(year)})
@@ -135,12 +135,12 @@ async def get_savings_progress(db: AsyncSession, user_id: int, month: int, year:
         select(Salary.salary_amount)
         .where(and_(Salary.user_id == user_id, Salary.month == month, Salary.year == year))
     )
-    salary = sal_result.scalar_one_or_none() or 0.0
+    salary = float(sal_result.scalar_one_or_none() or 0.0)
 
     pattern = f"{year}-{month:02d}-%"
     stmt = text("SELECT SUM(amount) FROM expenses WHERE user_id=:uid AND date LIKE :p")
     exp_result = await db.execute(stmt, {"uid": user_id, "p": pattern})
-    expenses = exp_result.scalar() or 0.0
+    expenses = float(exp_result.scalar() or 0.0)
 
     return {"month": month, "year": year, "salary": salary, "expenses": expenses, "saved": salary - expenses}
 
@@ -151,14 +151,14 @@ async def get_monthly_savings(db: AsyncSession, user_id: int, year: int) -> List
         select(Salary.month, Salary.salary_amount)
         .where(and_(Salary.user_id == user_id, Salary.year == year))
     )
-    salaries = {r.month: r.salary_amount for r in sal_result.all()}
+    salaries = {int(r.month): float(r.salary_amount) for r in sal_result.all()}
 
     stmt = text("""
-        SELECT CAST(strftime('%m', date) AS INTEGER) AS month, SUM(amount) AS total
-        FROM expenses WHERE user_id=:uid AND strftime('%Y', date)=:yr GROUP BY month
+        SELECT EXTRACT(MONTH FROM CAST(date AS DATE)) AS month, SUM(amount) AS total
+        FROM expenses WHERE user_id=:uid AND EXTRACT(YEAR FROM CAST(date AS DATE))=:yr GROUP BY month
     """)
     exp_result = await db.execute(stmt, {"uid": user_id, "yr": str(year)})
-    expenses = {r.month: r.total for r in exp_result.all()}
+    expenses = {int(r.month): float(r.total) if r.total else 0.0 for r in exp_result.all()}
 
     all_months = sorted(set(salaries) | set(expenses))
     return [{"month": m, "saved": salaries.get(m, 0.0) - expenses.get(m, 0.0)} for m in all_months]

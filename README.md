@@ -1,81 +1,81 @@
-# AI Expense Tracker
+# 💰 AI Expense Tracker (Synchronized Edition)
 
-A production-ready, full-stack AI-powered personal finance assistant.
+A production-ready, full-stack personal finance assistant powered by **Groq AI** and **FastMCP**. This app features a synchronized ecosystem where manual dashboard entries and AI chatbot actions share the exact same **Supabase PostgreSQL** database.
 
-## Architecture
+## 🚀 Key Features
+-   **🔐 Secure Auth**: JWT-based login and registration.
+-   **🤖 AI Assistant**: Natural language chat using Llama-3 via Groq.
+-   **🔄 Global Sync**: AI chatbot tasks (adding expenses, checking budgets) are performed via a **Remote MCP Server** directly on your Supabase Postgres, keeping your dashboard updated in real-time.
+-   **📊 Visual Analytics**: Dynamic charts for monthly spending, category breakdown, and budget comparisons.
+-   **🎯 Goal Tracking**: Set salaries, monthly budgets, and savings goals.
 
-```
+## 🏗️ Architecture
+```text
 expense-ai-assistant/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py            ← FastAPI entry point
-│   │   ├── database.py        ← Async SQLAlchemy engine
-│   │   ├── models.py          ← ORM models (multi-user)
-│   │   ├── schemas.py         ← Pydantic schemas
-│   │   ├── auth.py            ← JWT + bcrypt
-│   │   ├── dependencies.py    ← get_current_user
-│   │   ├── routers/           ← auth, expenses, salary, budgets, savings, analytics, charts, ai_agent
-│   │   ├── services/          ← expense_service, budget_service, analytics_service
-│   │   └── mcp_tools/         ← FastMCP server
+│   │   ├── database.py        ← Supabase Connection (SQLAlchemy)
+│   │   ├── models.py          ← PostgreSQL Schemas
+│   │   ├── routers/           ← Auth, Expenses, AI Agent, etc.
+│   │   └── services/          ← Business logic (Analytics, Budgets)
 │   └── requirements.txt
 ├── frontend/
-│   ├── streamlit_app.py       ← Main Streamlit app
-│   ├── components/            ← dashboard, expense_form, charts, reports, ai_chat
-│   └── requirements.txt
+│   ├── streamlit_app.py       ← Dashboard entry point
+│   └── components/            ← UI Modules (AI Chat, Charts)
 ├── shared/
-│   ├── config.py              ← Central config
-│   └── utils.py               ← Helpers
-└── .env.example
+│   ├── config.py              ← Standardized configuration
+│   └── utils.py               ← Date/Time helpers
+├── mcp_server.py              ← MASTER MCP Server (Deployed to Render)
+├── requirements.txt           ← Global requirements for deployment
+└── .env                       ← Environment variables
 ```
 
-## Quick Start
+## 🛠️ Tech Stack
+-   **Frontend**: Streamlit + Plotly
+-   **Backend**: FastAPI + SQLAlchemy (Async)
+-   **AI**: Groq (LLM) + FastMCP (Tooling)
+-   **Database**: PostgreSQL (Supabase)
+-   **Hosting**: Render (for MCP Server)
 
-### 1. Set your Groq API key
+## 📡 Setup & Installation
 
-Get a free key at https://console.groq.com
-
-Edit `shared/config.py`:
-```python
-GROQ_API_KEY = "your_key_here"
+### 1. Environment Configuration
+Create a `.env` file in the root directory:
+```env
+SECRET_KEY=your_random_secret
+GROQ_API_KEY=your_groq_api_key
+DATABASE_URL=postgresql+asyncpg://user:pass@host:port/postgres
+MCP_SERVER_URL=https://your-mcp-server.onrender.com/mcp
 ```
 
-### 2. Start the Backend
-
+### 2. Run the Backend (API)
 ```bash
-cd d:\MCP\expense-ai-assistant
-pip install -r backend/requirements.txt
-uvicorn backend.app.main:app --reload --port 8000
+# In terminal 1
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload
 ```
+*API Docs available at http://localhost:8000/docs*
 
-API docs: http://localhost:8000/docs
-
-### 3. Start the Frontend
-
+### 3. Run the Frontend (Dashboard)
 ```bash
-pip install -r frontend/requirements.txt
+# In terminal 2
 streamlit run frontend/streamlit_app.py
 ```
+*App available at http://localhost:8501*
 
-App: http://localhost:8501
+### 4. Deploy the MCP Server (Render)
+1.  Create a new Web Service on **Render**.
+2.  Use the root `mcp_server.py` as your start script.
+3.  Set the `DATABASE_URL` environment variable to your Supabase string.
+4.  Copy the service URL into your local `.env` as `MCP_SERVER_URL`.
 
-### 4. (Optional) Run the MCP Server
+## 🤝 How Synchronization Works
+This project uses a **Remote Tool Architecture**:
+1.  When you talk to the AI, the **FastAPI backend** calls your **Render MCP Server** via SSE.
+2.  The MCP server performs SQL queries directly on your **Supabase database**.
+3.  Since your **Local Dashboard** also reads from Supabase, every expense added by the AI appears instantly in your dashboard charts.
 
-```bash
-python -m backend.app.mcp_tools.mcp_server
-```
+---
 
-## Features
-
-| Feature | Description |
-|---|---|
-| 🔐 Auth | JWT login/register |
-| 👥 Multi-user | Every query scoped by user_id |
-| 💸 Expenses | CRUD with categories |
-| 💰 Salary | Monthly salary tracking |
-| ⚖️ Budgets | Per-category monthly budgets |
-| 🎯 Savings Goals | Track savings targets |
-| 📊 Analytics | Top categories, trends, comparisons |
-| 🚨 Alerts | Budget-exceeded notifications |
-| 🤖 AI Chat | Groq LLM with tool calling |
-| 📈 Charts | Bar, pie, line via Plotly |
-| 🔌 MCP Server | FastMCP standalone server |
